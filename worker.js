@@ -47,7 +47,7 @@ const PROBES = [
   {
     id: "stream-tunnel",
     group: "aistudy",
-    name: "Streaming Origin (:1755)",
+    name: "Streaming Origin",
     domain: "stream-tunnel.kjhmatt.com",
     url: "https://stream-tunnel.kjhmatt.com/",
     method: "GET",
@@ -56,7 +56,7 @@ const PROBES = [
   {
     id: "kingogpt-win",
     group: "kingogpt",
-    name: "Windows Host Node (:8000)",
+    name: "Windows Host Node",
     domain: "kingogpt.kjhmatt.com",
     url: "https://kingogpt.kjhmatt.com/health",
     method: "GET",
@@ -65,7 +65,7 @@ const PROBES = [
   {
     id: "mkingogpt-mac",
     group: "kingogpt",
-    name: "M1 MacBook Air Node (:8000)",
+    name: "M1 MacBook Air Node",
     domain: "mkingogpt.kjhmatt.com",
     url: "https://mkingogpt.kjhmatt.com/health",
     method: "GET",
@@ -215,7 +215,8 @@ async function handleStatusRead(env) {
            SUM(CASE WHEN status = 'outage' THEN 1 ELSE 0 END) AS outage_count,
            SUM(CASE WHEN status IN ('process_down', 'degraded') THEN 1 ELSE 0 END) AS warn_count,
            SUM(CASE WHEN status = 'host_offline' THEN 1 ELSE 0 END) AS offline_count,
-           ROUND(AVG(latency_ms)) AS avg_latency
+           ROUND(AVG(latency_ms)) AS avg_latency,
+           MAX(http_code) AS last_http_code
          FROM probe_checks
          WHERE checked_at >= ? AND checked_at < ?
          GROUP BY endpoint_id, bucket_idx`
@@ -246,6 +247,7 @@ async function handleStatusRead(env) {
             status: "empty",
             total: 0,
             ok: 0,
+            http_code: null,
             avg_latency_ms: null,
           });
         } else {
@@ -263,6 +265,7 @@ async function handleStatusRead(env) {
             status: barStatus,
             total: b.total,
             ok: b.ok_count,
+            http_code: b.last_http_code || null,
             avg_latency_ms: b.avg_latency != null ? Math.round(b.avg_latency) : null,
           });
         }
