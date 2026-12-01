@@ -2,6 +2,10 @@ name = "status-kjhmatt"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
+routes = [
+  { pattern = "status.kjhmatt.com", custom_domain = true }
+]
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
@@ -12,4 +16,4 @@ crons = ["* * * * *"]
 [[d1_databases]]
 binding = "STATUS_DB"
 database_name = "status-kjhmatt-db"
-database_id = "local-dev-placeholder"
+database_id = "18b5c148-3559-4e8d-b789-2233af5e9302"
