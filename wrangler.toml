@@ -1,3 +1,15 @@
 name = "status-kjhmatt"
+main = "worker.js"
 compatibility_date = "2025-01-01"
-pages_build_output_dir = "."
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "STATUS_DB"
+database_name = "status-kjhmatt-db"
+database_id = "local-dev-placeholder"
